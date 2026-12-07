@@ -1,15 +1,13 @@
 package com.r0madeus.diminity
 
-import android.Manifest
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import androidx.core.content.ContextCompat
 
 class DiminityQuickSettingsTile : TileService() {
 
@@ -18,7 +16,6 @@ class DiminityQuickSettingsTile : TileService() {
         updateTileState()
     }
 
-    @Suppress("DEPRECATION")
     override fun onClick() {
         super.onClick()
         val isServiceRunning = DimOverlayService.isRunning.value
@@ -29,17 +26,13 @@ class DiminityQuickSettingsTile : TileService() {
             }
             startService(intent)
         } else {
-            val hasOverlayPermission = Settings.canDrawOverlays(this)
-            val hasNotificationPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                ContextCompat.checkSelfPermission(
-                    this,
-                    Manifest.permission.POST_NOTIFICATIONS,
-                ) == PackageManager.PERMISSION_GRANTED
-            } else {
-                true
+            val hasOverlayPermission = try {
+                Settings.canDrawOverlays(this)
+            } catch (_: Exception) {
+                false
             }
 
-            if (hasOverlayPermission && hasNotificationPermission) {
+            if (hasOverlayPermission) {
                 val intent = Intent(this, DimOverlayService::class.java).apply {
                     action = DimOverlayService.ACTION_START
                 }
@@ -57,11 +50,16 @@ class DiminityQuickSettingsTile : TileService() {
                     )
                     startActivityAndCollapse(pendingIntent)
                 } else {
-                    startActivityAndCollapse(intent)
+                    startActivityAndCollapseLegacy(intent)
                 }
             }
         }
-        updateTileState()
+    }
+
+    @Suppress("DEPRECATION")
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    private fun startActivityAndCollapseLegacy(intent: Intent) {
+        startActivityAndCollapse(intent)
     }
 
     private fun updateTileState() {

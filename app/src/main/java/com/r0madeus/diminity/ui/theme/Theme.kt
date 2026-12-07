@@ -1,48 +1,69 @@
 package com.r0madeus.diminity.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.r0madeus.diminity.data.AppThemeMode
 
-private val DarkColorScheme = darkColorScheme(
-    primary = PrimaryBlue,
-    onPrimary = OnPrimaryBlue,
-    primaryContainer = PrimaryContainerBlue,
-    onPrimaryContainer = OnPrimaryContainerBlue,
-    background = DarkBackground,
-    onBackground = OnSurfaceLight,
-    surface = DarkSurface,
-    onSurface = OnSurfaceLight,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = OnSurfaceMuted,
-    outline = OutlineColor,
+private val LocalDiminityColors = staticCompositionLocalOf { DarkMonochromeTokens }
+
+object DiminityColors {
+    val current: DiminityColorTokens
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalDiminityColors.current
+}
+
+private fun DiminityColorTokens.toDarkColorScheme() = darkColorScheme(
+    primary = accentPrimary,
+    onPrimary = onAccentPrimary,
+    primaryContainer = elevated,
+    onPrimaryContainer = inkPrimary,
+    secondary = inkSecondary,
+    onSecondary = canvas,
+    background = canvas,
+    onBackground = inkPrimary,
+    surface = surface,
+    onSurface = inkPrimary,
+    surfaceVariant = elevated,
+    onSurfaceVariant = inkSecondary,
+    outline = borderStrong,
+    outlineVariant = border,
+    error = signalRec,
+    onError = inkPrimary,
+    errorContainer = elevated,
+    onErrorContainer = signalRec,
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = PrimaryBlueLight,
-    onPrimary = OnPrimaryBlueLight,
-    primaryContainer = PrimaryContainerBlueLight,
-    onPrimaryContainer = OnPrimaryContainerBlueLight,
-    background = LightBackground,
-    onBackground = OnSurfaceDark,
-    surface = LightSurface,
-    onSurface = OnSurfaceDark,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = OnSurfaceMutedLight,
-    outline = OutlineColorLight,
+private fun DiminityColorTokens.toLightColorScheme() = lightColorScheme(
+    primary = accentPrimary,
+    onPrimary = onAccentPrimary,
+    primaryContainer = elevated,
+    onPrimaryContainer = inkPrimary,
+    secondary = inkSecondary,
+    onSecondary = canvas,
+    background = canvas,
+    onBackground = inkPrimary,
+    surface = surface,
+    onSurface = inkPrimary,
+    surfaceVariant = elevated,
+    onSurfaceVariant = inkSecondary,
+    outline = borderStrong,
+    outlineVariant = border,
+    error = signalRec,
+    onError = canvas,
+    errorContainer = elevated,
+    onErrorContainer = signalRec,
 )
 
 @Composable
 fun DiminityTheme(
     themeMode: AppThemeMode = AppThemeMode.SYSTEM,
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val darkTheme = when (themeMode) {
@@ -51,18 +72,18 @@ fun DiminityTheme(
         AppThemeMode.DARK -> true
     }
 
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    val tokens = if (darkTheme) DarkMonochromeTokens else LightMonochromeTokens
+    val colorScheme = if (darkTheme) {
+        tokens.toDarkColorScheme()
+    } else {
+        tokens.toLightColorScheme()
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content,
-    )
+    CompositionLocalProvider(LocalDiminityColors provides tokens) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content,
+        )
+    }
 }

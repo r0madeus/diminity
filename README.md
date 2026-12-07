@@ -10,7 +10,7 @@
 * **Advanced Blue Light Filter:** Applies a soft, scientifically balanced warm hue to minimize eye fatigue.
 * **Quick Settings Tile:** Toggle dimming instantly right from your notification panel.
 * **Custom Presets:** Quick-access modes for *Balanced*, *Night Reading*, *Sleep*, and *Reset*.
-* **Dynamic Material You Theme:** Seamlessly adapts to your system theme with support for System, Light, and Dark modes.
+* **High-Contrast Monochrome + REC Theme:** Dark-first instrument interface with System, Light, and Dark modes.
 * **Android 13+ Per-App Language:** Change the app's language independently without altering system settings.
 
 ---
@@ -66,4 +66,4 @@ gradlew app:assembleDebug
 
 ## License
 
-This project is open-source software licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](https://www.google.com/search?q=LICENSE) file for details.
+This project is open-source software licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for details.

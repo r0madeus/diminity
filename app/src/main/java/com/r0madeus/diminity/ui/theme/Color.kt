@@ -1,27 +1,56 @@
 package com.r0madeus.diminity.ui.theme
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-// Dark Palette
-val DarkBackground = Color(0xFF101216)
-val DarkSurface = Color(0xFF1B1E24)
-val DarkSurfaceVariant = Color(0xFF252932)
-val PrimaryBlue = Color(0xFF7CA6FF)
-val OnPrimaryBlue = Color(0xFF002D6E)
-val PrimaryContainerBlue = Color(0xFF1E3A6E)
-val OnPrimaryContainerBlue = Color(0xFFD6E3FF)
-val OnSurfaceLight = Color(0xFFE2E6EE)
-val OnSurfaceMuted = Color(0xFF9EA6B8)
-val OutlineColor = Color(0xFF3F4554)
+@Immutable
+data class DiminityColorTokens(
+    val canvas: Color,
+    val surface: Color,
+    val elevated: Color,
+    val overlay: Color,
+    val border: Color,
+    val borderStrong: Color,
+    val inkPrimary: Color,
+    val inkSecondary: Color,
+    val inkMuted: Color,
+    val accentPrimary: Color,
+    val onAccentPrimary: Color,
+    val signalRec: Color,
+    val statusOk: Color,
+    val statusWarn: Color,
+)
 
-// Light Palette
-val LightBackground = Color(0xFFF7F9FC)
-val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceVariant = Color(0xFFEBEEF5)
-val PrimaryBlueLight = Color(0xFF2C5EA8)
-val OnPrimaryBlueLight = Color(0xFFFFFFFF)
-val PrimaryContainerBlueLight = Color(0xFFD6E3FF)
-val OnPrimaryContainerBlueLight = Color(0xFF001B3E)
-val OnSurfaceDark = Color(0xFF1B1E24)
-val OnSurfaceMutedLight = Color(0xFF5A6275)
-val OutlineColorLight = Color(0xFFC4C9D6)
+val DarkMonochromeTokens = DiminityColorTokens(
+    canvas = Color(0xFF09090B),
+    surface = Color(0xFF111114),
+    elevated = Color(0xFF18181D),
+    overlay = Color(0xFF141418),
+    border = Color(0xFF27272C),
+    borderStrong = Color(0xFF3A3A42),
+    inkPrimary = Color(0xFFFAFAFA),
+    inkSecondary = Color(0xFF9A9AA3),
+    inkMuted = Color(0xFF63636B),
+    accentPrimary = Color(0xFFFAFAFA),
+    onAccentPrimary = Color(0xFF09090B),
+    signalRec = Color(0xFFE5484D),
+    statusOk = Color(0xFF4ADE80),
+    statusWarn = Color(0xFFF59E0B),
+)
+
+val LightMonochromeTokens = DiminityColorTokens(
+    canvas = Color(0xFFFAFAFA),
+    surface = Color(0xFFFFFFFF),
+    elevated = Color(0xFFF4F4F5),
+    overlay = Color(0xFFFFFFFF),
+    border = Color(0xFFE4E4E7),
+    borderStrong = Color(0xFFA1A1AA),
+    inkPrimary = Color(0xFF09090B),
+    inkSecondary = Color(0xFF52525B),
+    inkMuted = Color(0xFFA1A1AA),
+    accentPrimary = Color(0xFF09090B),
+    onAccentPrimary = Color(0xFFFAFAFA),
+    signalRec = Color(0xFFE5484D),
+    statusOk = Color(0xFF16A34A),
+    statusWarn = Color(0xFFD97706),
+)
