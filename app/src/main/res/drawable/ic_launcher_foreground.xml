@@ -8,7 +8,7 @@
     <!-- Stylized D Outer Loop -->
     <path
         android:pathData="M 38,28 C 64,28 78,38 78,54 C 78,70 64,80 38,80"
-        android:strokeColor="#D0BCFF"
+        android:strokeColor="#FAFAFA"
         android:strokeWidth="7"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
@@ -16,25 +16,25 @@
     <!-- Vertical Slider Track (Spine of 'D') -->
     <path
         android:pathData="M 38,28 L 38,80"
-        android:strokeColor="#E7E0EC"
+        android:strokeColor="#3A3A42"
         android:strokeWidth="5"
         android:strokeLineCap="round" />
 
     <!-- Active Slider Highlight Track -->
     <path
         android:pathData="M 38,46 L 38,80"
-        android:strokeColor="#D0BCFF"
+        android:strokeColor="#FAFAFA"
         android:strokeWidth="5"
         android:strokeLineCap="round" />
 
     <!-- Slider Thumb Knob -->
     <path
-        android:fillColor="#D0BCFF"
+        android:fillColor="#FAFAFA"
         android:pathData="M 38,38 A 8,8 0 1,1 37.99,38 Z" />
 
-    <!-- Slider Thumb Knob Center Accent -->
+    <!-- Slider Thumb Knob Center REC Signal -->
     <path
-        android:fillColor="#6750A4"
+        android:fillColor="#E5484D"
         android:pathData="M 38,42 A 4,4 0 1,1 37.99,42 Z" />
 
 </vector>
