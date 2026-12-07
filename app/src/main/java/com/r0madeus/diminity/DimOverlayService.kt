@@ -29,6 +29,39 @@ import kotlinx.coroutines.launch
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
+data class OverlayAppearance(
+    val red: Int,
+    val green: Int,
+    val blue: Int,
+    val alpha: Float,
+)
+
+fun calculateOverlayAppearance(dimLevel: Float, blueFilterLevel: Float): OverlayAppearance {
+    val dimOpacity = dimLevel.coerceIn(0.0f, 0.80f)
+    val effectiveFilter = blueFilterLevel.coerceIn(0.0f, 1.0f).pow(1.7f)
+    val warmOpacity = effectiveFilter * 0.28f
+
+    val rawCombinedAlpha = 1.0f - (1.0f - dimOpacity) * (1.0f - warmOpacity)
+    val finalAlpha = rawCombinedAlpha.coerceIn(0.0f, 0.80f)
+
+    val warmWeight = if (rawCombinedAlpha > 0f) {
+        (warmOpacity / rawCombinedAlpha).coerceIn(0.0f, 1.0f)
+    } else {
+        0.0f
+    }
+
+    val blendedR = (255f * warmWeight).roundToInt().coerceIn(0, 255)
+    val blendedG = (185f * warmWeight).roundToInt().coerceIn(0, 255)
+    val blendedB = (85f * warmWeight).roundToInt().coerceIn(0, 255)
+
+    return OverlayAppearance(
+        red = blendedR,
+        green = blendedG,
+        blue = blendedB,
+        alpha = finalAlpha,
+    )
+}
+
 class DimOverlayService : Service() {
 
     companion object {
@@ -67,7 +100,9 @@ class DimOverlayService : Service() {
                 currentDimLevel = settings.dimLevel
                 currentBlueFilterLevel = settings.blueFilterLevel
                 if (_isRunning.value) {
-                    showOrUpdateOverlay(currentDimLevel, currentBlueFilterLevel)
+                    if (!showOrUpdateOverlay(currentDimLevel, currentBlueFilterLevel)) {
+                        stopDimmingService()
+                    }
                 }
             }
         }
@@ -100,21 +135,26 @@ class DimOverlayService : Service() {
                     startForeground(NOTIFICATION_ID, notification)
                 }
 
-                _isRunning.value = true
-                requestTileUpdate()
-
                 if (hasDimExtra && hasBlueExtra) {
                     currentDimLevel = intent.getFloatExtra(EXTRA_DIM_LEVEL, currentDimLevel)
                     currentBlueFilterLevel = intent.getFloatExtra(EXTRA_BLUE_FILTER_LEVEL, currentBlueFilterLevel)
-                    showOrUpdateOverlay(currentDimLevel, currentBlueFilterLevel)
+                    if (showOrUpdateOverlay(currentDimLevel, currentBlueFilterLevel)) {
+                        _isRunning.value = true
+                        requestTileUpdate()
+                    } else {
+                        stopDimmingService()
+                    }
                 } else {
                     serviceScope.launch {
                         val repository = DimSettingsRepository.getInstance(this@DimOverlayService)
                         val settings = repository.getSettingsOnce()
                         currentDimLevel = settings.dimLevel
                         currentBlueFilterLevel = settings.blueFilterLevel
-                        if (_isRunning.value) {
-                            showOrUpdateOverlay(currentDimLevel, currentBlueFilterLevel)
+                        if (showOrUpdateOverlay(currentDimLevel, currentBlueFilterLevel)) {
+                            _isRunning.value = true
+                            requestTileUpdate()
+                        } else {
+                            stopDimmingService()
                         }
                     }
                 }
@@ -135,26 +175,12 @@ class DimOverlayService : Service() {
         }
     }
 
-    private fun showOrUpdateOverlay(dimLevel: Float, blueFilterLevel: Float) {
-        val wm = windowManager ?: return
+    private fun showOrUpdateOverlay(dimLevel: Float, blueFilterLevel: Float): Boolean {
+        val wm = windowManager ?: return false
 
-        val dimOpacity = dimLevel.coerceIn(0.0f, 0.80f)
-        val effectiveFilter = blueFilterLevel.coerceIn(0.0f, 1.0f).pow(1.7f)
-        val warmOpacity = effectiveFilter * 0.28f
-
-        val rawCombinedAlpha = 1.0f - (1.0f - dimOpacity) * (1.0f - warmOpacity)
-        val finalAlpha = rawCombinedAlpha.coerceIn(0.0f, 0.80f)
-
-        val warmWeight = if (rawCombinedAlpha > 0f) {
-            (warmOpacity / rawCombinedAlpha).coerceIn(0.0f, 1.0f)
-        } else {
-            0.0f
-        }
-
-        val blendedR = (255f * warmWeight).roundToInt().coerceIn(0, 255)
-        val blendedG = (185f * warmWeight).roundToInt().coerceIn(0, 255)
-        val blendedB = (85f * warmWeight).roundToInt().coerceIn(0, 255)
-        val overlayColor = Color.rgb(blendedR, blendedG, blendedB)
+        val appearance = calculateOverlayAppearance(dimLevel, blueFilterLevel)
+        val overlayColor = Color.rgb(appearance.red, appearance.green, appearance.blue)
+        val finalAlpha = appearance.alpha
 
         if (overlayView == null) {
             val view = View(this).apply {
@@ -178,27 +204,30 @@ class DimOverlayService : Service() {
                 }
             }
 
-            try {
+            return try {
                 wm.addView(view, params)
                 overlayView = view
                 layoutParams = params
+                true
             } catch (e: Exception) {
                 e.printStackTrace()
+                false
             }
         } else {
             overlayView?.setBackgroundColor(overlayColor)
-            layoutParams?.let { params ->
-                params.alpha = finalAlpha
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                }
-                try {
-                    wm.updateViewLayout(overlayView, params)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
+            val params = layoutParams ?: return false
+            params.alpha = finalAlpha
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+            return try {
+                wm.updateViewLayout(overlayView, params)
+                true
+            } catch (e: Exception) {
+                e.printStackTrace()
+                false
             }
         }
     }

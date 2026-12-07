@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run unit tests and lint
+        run: bash ./gradlew testDebugUnitTest lintDebug --no-daemon
+
+      - name: Build release APK
+        run: bash ./gradlew app:assembleRelease --no-daemon
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: app/build/outputs/apk/release
+        run: sha256sum Diminity-v*.apk > SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            app/build/outputs/apk/release/Diminity-v*.apk
+            app/build/outputs/apk/release/SHA256SUMS.txt
