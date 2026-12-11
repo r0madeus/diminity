@@ -1,0 +1,3 @@
+{
+  "install": "bash ./gradlew app:assembleDebug testDebugUnitTest --no-daemon"
+}
